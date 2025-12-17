@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>.NET 10 SSE Demo</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            padding: 2rem;
+        }
+
+        #ticker {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+
+        small {
+            color: #666;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Stock Ticker</h1>
+    <div id="ticker">Waiting for updates...</div>
+
+    <script>
+        const tickerDiv = document.getElementById('ticker');
+        const eventSource = new EventSource('/stock-stream');
+
+        eventSource.addEventListener('price-update', (event) => {
+            const data = JSON.parse(event.data);
+            console.log(data);
+            tickerDiv.innerHTML = `
+                <strong>${data.symbol}</strong>: $${data.price} 
+                <br/> 
+                <small>${new Date(data.timestamp).toLocaleTimeString()}</small>
+            `;
+        });
+
+        eventSource.onerror = (err) => {
+            console.error("EventSource failed:", err);
+            // eventSource.close();
+        };
+    </script>
+</body>
+
+</html>

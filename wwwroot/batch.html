@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>.NET 10 SSE Demo (Batch)</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            padding: 2rem;
+        }
+
+        #ticker {
+            margin-top: 1rem;
+        }
+
+        .batch {
+            border: 1px solid #ccc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+        }
+
+        small {
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Stock Ticker (Batch Mode)</h1>
+    <div id="ticker">Waiting for updates...</div>
+
+    <script>
+        const tickerDiv = document.getElementById('ticker');
+        const eventSource = new EventSource('/stock-stream-batch');
+
+        eventSource.addEventListener('price-update', (event) => {
+            const batch = JSON.parse(event.data);
+            console.log("Received batch:", batch);
+
+            // Prepend new batch
+            const batchDiv = document.createElement('div');
+            batchDiv.className = 'batch';
+            batchDiv.innerHTML = `<h3>Batch Received at ${new Date().toLocaleTimeString()}</h3>`;
+
+            //batch.forEach(data => {
+                batchDiv.innerHTML = `
+                    <div>
+                        <strong>${batch.symbol}</strong>: $${batch.price} 
+                        <small>(${new Date(batch.timestamp).toLocaleTimeString()})</small>
+                    </div>
+                `;
+           // });
+
+            tickerDiv.prepend(batchDiv);
+
+            // Keep only last 5 batches
+            if (tickerDiv.children.length > 5) {
+                tickerDiv.removeChild(tickerDiv.lastChild);
+            }
+        });
+
+        eventSource.onerror = (err) => {
+            console.error("EventSource failed:", err);
+        };
+    </script>
+</body>
+
+</html>
